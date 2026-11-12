@@ -16,7 +16,7 @@ namespace Singulink.WasmAotSeeding;
 /// signatures itself.
 /// </summary>
 /// <remarks>
-/// Checked against the runtime of .NET 10.0.12 (in 9.0.11, the functions are equivalent for these rules; in 11.0 RC2, they're unchanged, but
+/// Checked against the runtime of .NET 10.0.12 (in 9.0.11, the functions are equivalent for these rules; in 11.0.0, they're unchanged, but
 /// mono_class_layout_fields adds extended layouts, which keep their own type like explicit ones, <see cref="KeepsItsType"/>), in dotnet/runtime
 /// at tag v10.0.12:
 /// <list type="bullet">
