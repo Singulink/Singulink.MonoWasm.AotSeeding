@@ -21,5 +21,8 @@ dotnet_diagnostic.SA1132.severity = none
 # SA1508: A closing brace should not be preceded by a blank line
 dotnet_diagnostic.SA1508.severity = none
 
+# SA1612: The parameter documentation should be at the right position
+dotnet_diagnostic.SA1612.severity = none
+
 # SA1623: The property's documentation summary text should begin with: 'Gets'
 dotnet_diagnostic.SA1623.severity = none
