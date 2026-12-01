@@ -1,4 +1,4 @@
-# How Singulink.WasmAotSeeding Works
+# How Singulink.MonoWasm.AotSeeding Works
 
 The [README](README.md) has what's needed to install and use the package. This file has the details behind it: how the seeding works, what it costs, and its messages and limits in full.
 
@@ -43,7 +43,7 @@ It only acts in projects that build for WebAssembly, and in their builds that AO
 
 ```xml
 <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'browserwasm'">
-  <PackageReference Include="Singulink.WasmAotSeeding" Version="1.0.1" PrivateAssets="all" />
+  <PackageReference Include="Singulink.MonoWasm.AotSeeding" Version="1.0.2" PrivateAssets="all" />
 </ItemGroup>
 ```
 
@@ -61,6 +61,7 @@ The build runs the package's generator with the `dotnet` of the .NET SDK that bu
 | `AOTSEED006` | Warning | The generator stopped following large or recursive generic code at its bounds, so the app can still crash in the code that the warning names. Run that code while recording the AOT profile, so that it's compiled. Add `AOTSEED006` to `NoWarn` to remove it. |
 | `AOTSEED007` | Warning | The app's Uno.Wasm.Bootstrap has its own seeding, so the package is off: remove its `PackageReference` (see "Removing It" in the README). |
 | `AOTSEED008` | Error | The generator didn't run or didn't finish: `dotnet` wasn't found or couldn't start it (no .NET 10 or later runtime was found, or the package's files are incomplete), or the generator stopped, which the messages before the error say. `WasmAotWrapperSeeding=false` publishes without the seeding. |
+| `AOTSEED009` | Error | The project references both `Singulink.MonoWasm.AotSeeding` and `Singulink.WasmAotSeeding`, its ID up to version 1.0.1, directly or through another package. Both have build files with the same targets, so whichever NuGet imports last would silently replace the other's. Remove the `Singulink.WasmAotSeeding` reference, or update the package that brings it in. Only builds for WebAssembly report it. |
 
 `AOTSEED005` and `AOTSEED006` come from the generation, and a publish without changes doesn't generate the seeds again, so it doesn't repeat them. A normal build log (`-v:n`) also lists what the generation skipped (inputs, types, methods or seeds that couldn't be read or written), the seeds whose wrapper names it couldn't predict, which are seeded but not checked, and the methods it couldn't check for `AOTSEED005`.
 
@@ -96,7 +97,7 @@ This section is an aside for apps on Uno.Wasm.Bootstrap. The package stands on i
 
 The package finds the bootstrapper's own seeding by the `WasmShellEnableAOTWrapperSeeding` property that its targets define, by the property that its generation sets when it runs first (`_UnoAOTWrapperSeedingRan`), and by its seed assembly, `Uno.Wasm.AotWrapperSeeds`, among the AOT inputs, so a build is never seeded twice. These are the names of [unoplatform/Uno.Wasm.Bootstrap#1117](https://github.com/unoplatform/Uno.Wasm.Bootstrap/pull/1117) at `924a8dba50`, which is still open. A project that sets `WasmShellEnableAOTWrapperSeeding` itself turns the package off too.
 
-The codes match those of the bootstrapper's own seeding, five apart: `AOTSEED001` is its `UNOWASM006`, and so on to `AOTSEED006` and `UNOWASM011`. `AOTSEED007` and `AOTSEED008` are the package's own.
+The codes match those of the bootstrapper's own seeding, five apart: `AOTSEED001` is its `UNOWASM006`, and so on to `AOTSEED006` and `UNOWASM011`. `AOTSEED007` to `AOTSEED009` are the package's own.
 
 When the package is removed from an app whose Uno.Wasm.Bootstrap has its own seeding, change any of these that the project sets:
 

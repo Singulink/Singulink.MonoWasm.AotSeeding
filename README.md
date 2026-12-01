@@ -1,10 +1,12 @@
-# Singulink.WasmAotSeeding
+# Singulink.MonoWasm.AotSeeding
+
+> **Note:** up to version 1.0.1, this package was published as `Singulink.WasmAotSeeding`. To move to the new ID, change the package ID of its `PackageReference` (and of its `PackageVersion`, with central package management): nothing else changes.
 
 [![Chat on Discord](https://img.shields.io/discord/906246067773923490)](https://discord.gg/EkQhJFsBu6)
-[![View nuget packages](https://img.shields.io/nuget/v/Singulink.WasmAotSeeding.svg)](https://www.nuget.org/packages/Singulink.WasmAotSeeding/)
-[![Build and Test](https://github.com/Singulink/Singulink.WasmAotSeeding/workflows/build%20and%20test/badge.svg)](https://github.com/Singulink/Singulink.WasmAotSeeding/actions?query=workflow%3A%22build+and+test%22)
+[![View nuget packages](https://img.shields.io/nuget/v/Singulink.MonoWasm.AotSeeding.svg)](https://www.nuget.org/packages/Singulink.MonoWasm.AotSeeding/)
+[![Build and Test](https://github.com/Singulink/Singulink.MonoWasm.AotSeeding/workflows/build%20and%20test/badge.svg)](https://github.com/Singulink/Singulink.MonoWasm.AotSeeding/actions?query=workflow%3A%22build+and+test%22)
 
-**Singulink.WasmAotSeeding** keeps WebAssembly apps that are AOT-compiled with an AOT profile from crashing on methods that the profile doesn't list.
+**Singulink.MonoWasm.AotSeeding** keeps WebAssembly apps that are AOT-compiled with an AOT profile from crashing on methods that the profile doesn't list.
 
 It applies to WebAssembly apps on the Mono runtime, including Blazor and Uno Platform apps. It was verified on Windows with an Uno Platform app, with .NET 10.0.12 and 10.0.14.
 
@@ -37,20 +39,20 @@ In profile-guided AOT builds, the package also compiles those small pieces of co
 
 The cost is small: on an Uno Platform app with 131 AOT-compiled assemblies, the package's build steps took a few seconds and `dotnet.native.wasm` grew by about 0.5%.
 
-For how it works, what it costs and the full details, see [HOW-IT-WORKS.md](https://github.com/Singulink/Singulink.WasmAotSeeding/blob/main/HOW-IT-WORKS.md).
+For how it works, what it costs and the full details, see [HOW-IT-WORKS.md](https://github.com/Singulink/Singulink.MonoWasm.AotSeeding/blob/main/HOW-IT-WORKS.md).
 
 ## Installation
 
 Add the package to the WebAssembly app project:
 
 ```xml
-<PackageReference Include="Singulink.WasmAotSeeding" Version="1.0.1" PrivateAssets="all" />
+<PackageReference Include="Singulink.MonoWasm.AotSeeding" Version="1.0.2" PrivateAssets="all" />
 ```
 
 With central package management, the `PackageReference` has no `Version` (NuGet fails with `NU1008` otherwise), and `Directory.Packages.props` has it:
 
 ```xml
-<PackageVersion Include="Singulink.WasmAotSeeding" Version="1.0.1" />
+<PackageVersion Include="Singulink.MonoWasm.AotSeeding" Version="1.0.2" />
 ```
 
 ### When It Acts
@@ -88,8 +90,9 @@ Don't publish the same project twice at once: the two publishes would share thes
 | `AOTSEED006` | Warning | Large or recursive generic code wasn't fully followed, so the code named can still crash. Running it while recording the AOT profile gets it compiled. |
 | `AOTSEED007` | Warning | The app's Uno.Wasm.Bootstrap has its own seeding, so the package is off. See "Removing It". |
 | `AOTSEED008` | Error | The package's generator didn't run or finish. `WasmAotWrapperSeeding=false` publishes without the seeding. |
+| `AOTSEED009` | Error | The app references both this package and `Singulink.WasmAotSeeding`, its former ID. Remove the `Singulink.WasmAotSeeding` reference. |
 
-Adding `AOTSEED005` or `AOTSEED006` to `NoWarn` removes that warning. Full details are in [Message Details](https://github.com/Singulink/Singulink.WasmAotSeeding/blob/main/HOW-IT-WORKS.md#message-details).
+Adding `AOTSEED005` or `AOTSEED006` to `NoWarn` removes that warning. Full details are in [Message Details](https://github.com/Singulink/Singulink.MonoWasm.AotSeeding/blob/main/HOW-IT-WORKS.md#message-details).
 
 ## What Isn't Covered
 
@@ -97,11 +100,11 @@ The package doesn't apply to builds without an AOT profile, builds that don't AO
 
 A few kinds of method can't be protected, and the build warns about them with `AOTSEED005`. Code that only appears at run time, such as through reflection, and some generic code are only partly covered.
 
-Full details are in [What Isn't Covered, in Full](https://github.com/Singulink/Singulink.WasmAotSeeding/blob/main/HOW-IT-WORKS.md#what-isnt-covered-in-full).
+Full details are in [What Isn't Covered, in Full](https://github.com/Singulink/Singulink.MonoWasm.AotSeeding/blob/main/HOW-IT-WORKS.md#what-isnt-covered-in-full).
 
 ## Removing It
 
 1. Run `dotnet clean` with the configuration of the app's publishes (`dotnet clean -c Release`, for example). This removes the package's files in `obj/<configuration>/<target framework>/wasm-aot-seeding/`, which stay otherwise until they're deleted.
 2. Remove its `PackageReference`.
 
-If the app's Uno.Wasm.Bootstrap has its own seeding, [Uno.Wasm.Bootstrap's Own Seeding](https://github.com/Singulink/Singulink.WasmAotSeeding/blob/main/HOW-IT-WORKS.md#unowasmbootstraps-own-seeding) lists the settings to change.
+If the app's Uno.Wasm.Bootstrap has its own seeding, [Uno.Wasm.Bootstrap's Own Seeding](https://github.com/Singulink/Singulink.MonoWasm.AotSeeding/blob/main/HOW-IT-WORKS.md#unowasmbootstraps-own-seeding) lists the settings to change.

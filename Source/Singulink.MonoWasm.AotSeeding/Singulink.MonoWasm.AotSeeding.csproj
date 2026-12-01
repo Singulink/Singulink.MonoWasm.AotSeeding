@@ -61,9 +61,15 @@
       <_VersionPropsFile>$(IntermediateOutputPath)$(PackageId).props</_VersionPropsFile>
       <_VersionProps>
         <![CDATA[<Project>
-  <!-- Written when the package is packed: the version names the stamp of the AOT wrapper seeding (see $(PackageId).targets). -->
+  <!--
+    Written when the package is packed: the version names the stamp of the AOT wrapper seeding (see $(PackageId).targets). The props of
+    Singulink.WasmAotSeeding, this package's former ID, only set _AotWrapperSeedingVersion: it's already set when they were imported before these, and
+    differs from _AotWrapperSeedingPackageVersion when they were imported after, which the targets report with AOTSEED009.
+  -->
   <PropertyGroup>
+    <_AotWrapperSeedingFormerPackage Condition="'%24(_AotWrapperSeedingVersion)' != ''">true</_AotWrapperSeedingFormerPackage>
     <_AotWrapperSeedingVersion>$(PackageVersion)</_AotWrapperSeedingVersion>
+    <_AotWrapperSeedingPackageVersion>$(PackageVersion)</_AotWrapperSeedingPackageVersion>
   </PropertyGroup>
 </Project>]]>
       </_VersionProps>

@@ -102,6 +102,26 @@
   </Target>
 
   <!--
+    Singulink.WasmAotSeeding, this package's former ID, has build files with the same targets and properties, which would silently replace these or
+    be replaced by them, whichever NuGet imports last. Its props set _AotWrapperSeedingVersion, which this package's props check (see them).
+  -->
+  <Target Name="_AotWrapperSeedingCheckFormerPackage"
+          BeforeTargets="BeforeBuild;Build;Publish;_WasmAotCompileApp"
+          Condition="'$(_AotWrapperSeedingPlatform)' == 'true' and ('$(_AotWrapperSeedingFormerPackage)' == 'true'
+                     or '$(_AotWrapperSeedingVersion)' != '$(_AotWrapperSeedingPackageVersion)')">
+
+    <PropertyGroup>
+      <_AotWrapperSeedingBoth>This project references both Singulink.MonoWasm.AotSeeding and</_AotWrapperSeedingBoth>
+      <_AotWrapperSeedingBoth>$(_AotWrapperSeedingBoth) Singulink.WasmAotSeeding, its former package ID, whose build files would</_AotWrapperSeedingBoth>
+      <_AotWrapperSeedingBoth>$(_AotWrapperSeedingBoth) replace each other. Remove the Singulink.WasmAotSeeding</_AotWrapperSeedingBoth>
+      <_AotWrapperSeedingBoth>$(_AotWrapperSeedingBoth) PackageReference, or update the package that brings it in. See</_AotWrapperSeedingBoth>
+      <_AotWrapperSeedingBoth>$(_AotWrapperSeedingBoth) https://github.com/Singulink/Singulink.MonoWasm.AotSeeding</_AotWrapperSeedingBoth>
+    </PropertyGroup>
+
+    <Error Code="AOTSEED009" Text="$(_AotWrapperSeedingBoth)" />
+  </Target>
+
+  <!--
     Uno.Wasm.Bootstrap's own seeding, with which seeding again would conflict: its targets define WasmShellEnableAOTWrapperSeeding, its generation
     target sets _UnoAOTWrapperSeedingRan when it runs first, and its seed assembly, Uno.Wasm.AotWrapperSeeds, is then among the AOT inputs. These
     are the names of https://github.com/unoplatform/Uno.Wasm.Bootstrap/pull/1117 at 924a8dba50, which may change before it ships. Read just before

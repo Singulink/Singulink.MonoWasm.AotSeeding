@@ -430,6 +430,37 @@ public class TargetsTests
         result.GenerationLine.ShouldNotBeNull(result.Output);
     }
 
+    // NuGet imports the build files of both IDs when a project references both, one through another package for example. Whichever it imports last
+    // would silently replace the other's targets, so the build fails instead, whatever the order, before anything is seeded.
+    [TestMethod]
+    [DataRow(FormerPackage.Before, DisplayName = "Imported before this package")]
+    [DataRow(FormerPackage.After, DisplayName = "Imported after this package")]
+    public void When_The_Former_Package_Is_Also_Referenced_Then_AOTSEED009_Fails_The_Build(FormerPackage order)
+    {
+        using var app = new MockApp("former-" + order.ToString().ToLowerInvariant(), order);
+
+        var result = app.Publish();
+
+        result.Succeeded.ShouldBeFalse(result.Output);
+        result.Codes.ShouldBe(["error AOTSEED009"], result.Output);
+        result.WithCode("AOTSEED009").Single().Message.ShouldStartWith(
+            "This project references both Singulink.MonoWasm.AotSeeding and Singulink.WasmAotSeeding, its former package ID,", Case.Sensitive);
+        result.Output.ShouldNotContain("The former package's generation ran.", Case.Sensitive);
+        result.SeedingLines.ShouldBeEmpty(result.Output);
+        Directory.Exists(Path.Combine(app.ProjectDirectory, "obj", "wasm")).ShouldBeFalse("The AOT compilation ran.");
+    }
+
+    [TestMethod]
+    public void When_The_Former_Package_Is_Also_Referenced_By_A_Project_That_Does_Not_Build_For_WebAssembly_Then_Nothing_Is_Reported()
+    {
+        using var app = new MockApp("former-platform", FormerPackage.After);
+
+        var result = app.Publish("TargetFramework=net10.0");
+
+        result.Succeeded.ShouldBeTrue(result.Output);
+        result.Codes.ShouldBeEmpty(result.Output);
+    }
+
     [TestMethod]
     public void When_Cleaning_Then_The_Seeding_Files_Are_Removed()
     {

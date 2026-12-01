@@ -12,7 +12,14 @@ namespace Singulink.MonoWasm.AotSeeding.PackageTests.Infrastructure;
 /// </summary>
 internal sealed class MockApp : IDisposable
 {
-    public MockApp(string name)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MockApp"/> class.
+    /// </summary>
+    /// <param name="name">The start of the name of the app's folder.</param>
+    /// <param name="formerPackage">Where the app also imports the build files of the package's former ID, Singulink.WasmAotSeeding, as NuGet would
+    /// when it references both IDs: <see cref="FormerPackage.Before"/> or <see cref="FormerPackage.After"/> this package's. They stand in for those
+    /// of Singulink.WasmAotSeeding 1.0.1: its props set the version, and its targets have targets with the names of this package's.</param>
+    public MockApp(string name, FormerPackage formerPackage = FormerPackage.None)
     {
         RootDirectory = Path.Combine(TestEnvironment.RootDirectory, $"{name}-{Guid.NewGuid().ToString("N")[..8]}");
         ProjectDirectory = Path.Combine(RootDirectory, "mock app");
@@ -22,9 +29,16 @@ internal sealed class MockApp : IDisposable
         File.WriteAllText(Path.Combine(ProjectDirectory, "aot.profile"), string.Empty);
 
         string build = Path.Combine(TestEnvironment.ExtractedPackageDirectory, "build", TestEnvironment.PackageId);
+        string former = Path.Combine(RootDirectory, "former", "Singulink.WasmAotSeeding");
+        WriteFormerPackage(former);
+
+        string formerProps = $"""<Import Project="{former}.props" />""";
+        string formerTargets = $"""<Import Project="{former}.targets" />""";
         string project = $"""
             <Project>
+              {(formerPackage == FormerPackage.Before ? formerProps : null)}
               <Import Project="{build}.props" />
+              {(formerPackage == FormerPackage.After ? formerProps : null)}
 
               <PropertyGroup>
                 <TargetFramework>net10.0-browserwasm</TargetFramework>
@@ -35,7 +49,9 @@ internal sealed class MockApp : IDisposable
               </PropertyGroup>
 
               <Import Project="{TestEnvironment.MockSdkFile}" />
+              {(formerPackage == FormerPackage.Before ? formerTargets : null)}
               <Import Project="{build}.targets" />
+              {(formerPackage == FormerPackage.After ? formerTargets : null)}
             </Project>
             """;
 
@@ -119,6 +135,27 @@ internal sealed class MockApp : IDisposable
         // The targets only look for llvm-nm when _AotWrapperSeedingLlvmNm isn't set.
         string[] llvmNm = fakeLlvmNm ? [$"-p:_AotWrapperSeedingLlvmNm={TestEnvironment.FakeLlvmNm}"] : [];
         return BuildRunner.MSBuild(ProjectFile, ProjectDirectory, [$"-t:{target}", .. llvmNm, .. properties.Select(p => "-p:" + p)]);
+    }
+
+    private static void WriteFormerPackage(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+        File.WriteAllText(path + ".props", """
+            <Project>
+              <PropertyGroup>
+                <_AotWrapperSeedingVersion>1.0.1</_AotWrapperSeedingVersion>
+              </PropertyGroup>
+            </Project>
+            """);
+
+        File.WriteAllText(path + ".targets", """
+            <Project>
+              <Target Name="AotWrapperSeedingGenerate" BeforeTargets="_WasmAotCompileApp">
+                <Message Importance="high" Text="The former package's generation ran." />
+              </Target>
+            </Project>
+            """);
     }
 
     private string[] ReadMockFile(string name)
