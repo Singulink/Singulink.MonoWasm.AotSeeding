@@ -44,10 +44,10 @@ jobs:
       with:
         dotnet-version: 10.0.x
     - name: Clean
-      run: dotnet clean Singulink.WasmAotSeeding.slnx --configuration ${{ matrix.configuration }}
+      run: dotnet clean Singulink.MonoWasm.AotSeeding.slnx --configuration ${{ matrix.configuration }}
     - name: Install dependencies
-      run: dotnet restore Singulink.WasmAotSeeding.slnx
+      run: dotnet restore Singulink.MonoWasm.AotSeeding.slnx
     - name: Build
-      run: dotnet build Singulink.WasmAotSeeding.slnx --configuration ${{ matrix.configuration }} --no-restore
+      run: dotnet build Singulink.MonoWasm.AotSeeding.slnx --configuration ${{ matrix.configuration }} --no-restore
     - name: Test
-      run: dotnet test Singulink.WasmAotSeeding.slnx --configuration ${{ matrix.configuration }} --no-build --verbosity normal
+      run: dotnet test Singulink.MonoWasm.AotSeeding.slnx --configuration ${{ matrix.configuration }} --no-build --verbosity normal

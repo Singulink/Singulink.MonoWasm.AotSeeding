@@ -10,7 +10,7 @@
     <Copyright>© Singulink. All rights reserved.</Copyright>
     <PackageIcon>Singulink Icon 128x128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/Singulink/Singulink.WasmAotSeeding</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/Singulink/Singulink.MonoWasm.AotSeeding</PackageProjectUrl>
 
     <!-- The package tests use the package of each configuration. -->
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>

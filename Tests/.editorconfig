@@ -13,5 +13,5 @@ dotnet_diagnostic.CA2007.severity = none
 
 # The code that the generator tests generate seeds from: its shapes (names, layouts, parameters, attributes) are what the tests are about, so the
 # analyzers leave it as it is.
-[Singulink.WasmAotSeeding.Tests/Samples/**.cs]
+[Singulink.MonoWasm.AotSeeding.Tests/Samples/**.cs]
 generated_code = true
